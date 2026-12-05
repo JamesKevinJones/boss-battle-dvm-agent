@@ -10,8 +10,9 @@
 **2026-12-05, provider-agnostic audit LLM (uncommitted).** `auditor.py` calls any
 OpenAI-compatible endpoint when `LLM_BASE_URL` is set; unset, the Anthropic path is
 unchanged. `python -m unittest discover tests` passes 3/3. Not live-tested against a
-real provider yet. Next: run the docs/VERIFY.md flow once with Ollama
-(`LLM_BASE_URL=http://localhost:11434/v1`), then commit.
+real provider other than Ollama: gemma3:4b returned a well-formed report in 6 s, but its
+analysis was wrong (misread a 1-of-2 multisig), so use a stronger model for real audits.
+Next: `/security-review`, push `feat/provider-agnostic-llm`, open a PR.
 
 The full 5-step Nostr DVM pipeline runs end to end and every step has been
 verified live against real infrastructure, not mocked: Nostr identity + relay
