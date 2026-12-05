@@ -72,7 +72,7 @@ requester.py                    relay (wss://...)              agent.py
 
 - The actual audit *output* (real LLM responses on real vulnerable scripts)
   is wired but not yet demonstrated end-to-end in this README -- needs an
-  `ANTHROPIC_API_KEY` in the environment to run, see docs/VERIFY.md.
+  LLM key in the environment to run (any provider, see docs/VERIFY.md).
 - Mint allow-list defaults to just the public test mint used in development
   (`https://testnut.cashu.space`). Adding a real production mint means
   setting `CASHU_TRUSTED_MINTS` explicitly -- there's no auto-trust.
@@ -96,6 +96,8 @@ Short version:
 python -m venv .venv                      # Python 3.11 specifically, see docs/DECISIONS.md
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...              # needed for the actual audit step
+# or any OpenAI-compatible provider instead (Gemini, Groq, OpenRouter, Ollama...):
+# export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen3:4b   # + LLM_API_KEY for hosted ones
 .venv/Scripts/python.exe -u agent.py       # terminal 1
 .venv/Scripts/python.exe -u requester.py --input "<script>" --amount 1000 --token "<cashu token>"   # terminal 2
 ```

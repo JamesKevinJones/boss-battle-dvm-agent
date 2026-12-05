@@ -15,7 +15,8 @@ demo client that submits a job and waits for the result).
   between versions, keep pinned)
 - Ecash: `cashu` (Nutshell) 0.19.2, driven via its library/CLI, never raw
   mint HTTP calls (see docs/DECISIONS.md)
-- AI: `anthropic` Python SDK
+- AI: provider-agnostic. `LLM_BASE_URL` set means any OpenAI-compatible endpoint
+  (stdlib `urllib`); unset means the `anthropic` SDK with `ANTHROPIC_API_KEY`
 - No web framework, no database — both scripts are long-running CLI processes
   talking to public Nostr relays and a public Cashu testmint
 

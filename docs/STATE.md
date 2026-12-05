@@ -3,9 +3,16 @@
 > Updated at the end of every session, by whichever agent was driving.
 > Keep it under a page. This is a baton, not a diary.
 
-**Last updated:** 2026-09-12 by claude-code
+**Last updated:** 2026-12-05 by claude-code
 
 ## Where things stand
+
+**2026-12-05, provider-agnostic audit LLM (uncommitted).** `auditor.py` calls any
+OpenAI-compatible endpoint when `LLM_BASE_URL` is set; unset, the Anthropic path is
+unchanged. `python -m unittest discover tests` passes 3/3. Not live-tested against a
+real provider other than Ollama: gemma3:4b returned a well-formed report in 6 s, but its
+analysis was wrong (misread a 1-of-2 multisig), so use a stronger model for real audits.
+Next: `/security-review`, push `feat/provider-agnostic-llm`, open a PR.
 
 The full 5-step Nostr DVM pipeline runs end to end and every step has been
 verified live against real infrastructure, not mocked: Nostr identity + relay

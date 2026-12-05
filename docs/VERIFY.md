@@ -16,6 +16,11 @@ not a result.
   Step 4 below still runs but the agent will report `status=error` with an
   authentication message instead of a real audit -- that's the SDK's own
   error, not a bug in this repo.
+  **Any other provider:** set `LLM_BASE_URL` (an OpenAI-compatible URL, e.g.
+  `http://localhost:11434/v1` for Ollama or
+  `https://generativelanguage.googleapis.com/v1beta/openai/` for Gemini),
+  `LLM_MODEL`, and `LLM_API_KEY` if the provider needs one. No extra package
+  is needed. Unit tests: `python -m unittest discover tests`.
 - Internet access: this project talks to public relays
   (`wss://relay.damus.io`, `wss://nos.lol`) and a public Cashu test mint
   (`https://testnut.cashu.space` -- a FakeWallet-backed mint made for testing;
