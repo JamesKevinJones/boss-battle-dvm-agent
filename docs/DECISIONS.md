@@ -289,3 +289,23 @@ this is the line that actually prevents the re-litigation.
 **Consequences.** What this now constrains.
 
 ---
+
+## 2026-12-05 — The audit LLM is provider-agnostic
+
+**Context.** The audit only worked with Anthropic. A price change, quota, or
+lost access would have stopped the agent outright.
+
+**Decision.** `auditor.audit` calls any OpenAI-compatible chat completions
+endpoint when `LLM_BASE_URL` is set (`LLM_API_KEY`, `LLM_MODEL`), using stdlib
+`urllib`. Unset, it keeps the native `anthropic` SDK path, so existing setups
+behave exactly as before. The `anthropic` import is lazy.
+
+**Why not the alternative.** LiteLLM or a multi-SDK layer adds a dependency
+that has to install on the pinned 3.11 venv and sits in the request path; the
+OpenAI wire format already covers OpenAI, Gemini, Groq, OpenRouter, Z.ai,
+Ollama and Anthropic's own compat endpoint.
+
+**Consequences.** Provider-specific features stay out of the audit call.
+Tests in `tests/test_auditor.py` pin both paths.
+
+---

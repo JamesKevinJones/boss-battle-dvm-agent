@@ -3,9 +3,15 @@
 > Updated at the end of every session, by whichever agent was driving.
 > Keep it under a page. This is a baton, not a diary.
 
-**Last updated:** 2026-09-12 by claude-code
+**Last updated:** 2026-12-05 by claude-code
 
 ## Where things stand
+
+**2026-12-05, provider-agnostic audit LLM (uncommitted).** `auditor.py` calls any
+OpenAI-compatible endpoint when `LLM_BASE_URL` is set; unset, the Anthropic path is
+unchanged. `python -m unittest discover tests` passes 3/3. Not live-tested against a
+real provider yet. Next: run the docs/VERIFY.md flow once with Ollama
+(`LLM_BASE_URL=http://localhost:11434/v1`), then commit.
 
 The full 5-step Nostr DVM pipeline runs end to end and every step has been
 verified live against real infrastructure, not mocked: Nostr identity + relay

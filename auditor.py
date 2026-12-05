@@ -6,10 +6,13 @@ fixed list of known Bitcoin-script footguns rather than being a generic
 "summarize anything" tool, and the prompt says so.
 """
 
+import json
 import os
+import urllib.request
 
-import anthropic
-
+# Provider-agnostic: set LLM_BASE_URL (+ LLM_API_KEY, LLM_MODEL) to use any
+# OpenAI-compatible endpoint (OpenAI, Gemini, Groq, OpenRouter, Z.ai, Ollama).
+# Unset, the audit uses the Anthropic SDK with ANTHROPIC_API_KEY as before.
 MODEL = os.environ.get("AUDIT_MODEL", "claude-sonnet-5")
 
 SYSTEM_PROMPT = """You are a Bitcoin Script, miniscript, and PSBT security auditor.
@@ -43,6 +46,12 @@ def audit(script_text: str) -> str:
     (agent.py) are expected to catch this and turn it into an 'error'
     job-feedback event rather than letting it crash the listen loop.
     """
+    base_url = os.environ.get("LLM_BASE_URL")
+    if base_url:
+        return _audit_openai_compatible(base_url, script_text)
+
+    import anthropic  # only needed on the native Anthropic path
+
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
     response = client.messages.create(
         model=MODEL,
@@ -51,3 +60,26 @@ def audit(script_text: str) -> str:
         messages=[{"role": "user", "content": script_text}],
     )
     return "".join(block.text for block in response.content if block.type == "text")
+
+
+def _audit_openai_compatible(base_url: str, script_text: str) -> str:
+    headers = {"Content-Type": "application/json"}
+    api_key = os.environ.get("LLM_API_KEY")
+    if api_key:  # local servers like Ollama need no key
+        headers["Authorization"] = f"Bearer {api_key}"
+    body = {
+        "model": os.environ.get("LLM_MODEL") or MODEL,
+        "max_tokens": 1024,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": script_text},
+        ],
+    }
+    payload = _post_json(base_url.rstrip("/") + "/chat/completions", headers, body)
+    return payload["choices"][0]["message"]["content"] or ""
+
+
+def _post_json(url: str, headers: dict, body: dict) -> dict:
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return json.load(response)
